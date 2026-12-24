@@ -83,6 +83,9 @@ plt.xlabel('Результат')
 plt.ylabel('Количество студентов')
 
 plt.show()
+print('Средняя посещаемость:', round(df['attendance'].mean(), 2), '%')
+print('Сдали:', counts.get(1, 0))
+print('Не сдали:', counts.get(0, 0))
 # %% [markdown]
 # **Два вывода:** …
 
@@ -105,7 +108,11 @@ print(summary)
 
 # %% [markdown]
 # **Номер группы и средняя посещаемость:** …
-#группа №1, средняя посещаемость 48.2%.
+lowest_cluster = summary.idxmin()
+lowest_attendance = summary.min()
+
+print('Группа с самой низкой посещаемостью:', lowest_cluster)
+print('Средняя посещаемость:', round(lowest_attendance, 2), '%')
 # %%
 from sklearn.model_selection import train_test_split
 from sklearn.impute import SimpleImputer
@@ -149,10 +156,17 @@ for name, model in models.items():
 student = pd.DataFrame([[87, 10, 10]], columns=features)
 prepared = scaler.transform(imputer.transform(student))
 # Введите ключ лучшей модели из словаря models.
-best = models['lr']
+best_name = max(scores, key=scores.get)
+best = models[best_name]
+
+print('Лучшая модель:', best_name)
+print('Accuracy:', scores[best_name])
+print('Ориентир Accuracy >= 0.75:',
+      'достигнут' if scores[best_name] >= 0.75 else 'не достигнут')
 result = best.predict(prepared)[0]
 print('Прогноз', result)
 
 # %% [markdown]
 # **Ваш выбор, смысл прогноза, достижение ориентира и рекомендация преподавателю:** …
-#Модель прогнозирует успешную сдачу экзамена. Точность модели составляет 95%, что выше установленного ориентира 75%. Рекомендуется продолжить подготовку и поддерживать высокую посещаемость
+#Модель прогнозирует результат экзамена для нового студента. Значение 1 означает, что студент сдаст экзамен, значение 0 — не сдаст. 
+#Для повышения вероятности успешной сдачи рекомендуется поддерживать посещаемость и регулярно выполнять домашние задания
